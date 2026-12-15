@@ -1,5 +1,17 @@
 // Loaded automatically before every spec file.
 import "./commands";
 
-// The Django dev server serves the app and Google Fonts are blocked in the
-// config, so any uncaught exception coming from the app is a real signal.
+// Presentation delay: slow commands down so a human can follow the run.
+// Set to 0 for fast CI runs.
+const COMMAND_DELAY = 1500;
+
+if (COMMAND_DELAY > 0) {
+  for (const command of ["visit", "click", "type"]) {
+    Cypress.Commands.overwrite(command, (originalFn, ...args) => {
+      const result = originalFn(...args);
+      return new Promise((resolve) =>
+        setTimeout(() => resolve(result), COMMAND_DELAY),
+      );
+    });
+  }
+}
