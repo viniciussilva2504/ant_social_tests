@@ -9,7 +9,7 @@ module.exports = defineConfig({
     fixturesFolder: "cypress/fixtures",
     viewportWidth: 1280,
     viewportHeight: 720,
-    video: false,
+    video: true,
     screenshotOnRunFailure: true,
     chromeWebSecurity: false,
     defaultCommandTimeout: 8000,
