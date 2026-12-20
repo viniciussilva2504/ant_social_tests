@@ -1,0 +1,72 @@
+name: e2e
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cypress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the suite
+        uses: actions/checkout@v4
+
+      - name: Checkout ant.social
+        uses: actions/checkout@v4
+        with:
+          repository: viniciussilva2504/social_media_API
+          ref: main
+          path: app
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install the app
+        working-directory: app
+        run: python -m pip install -r requirements.txt
+
+      - name: Raise throttle limits in this checkout
+        working-directory: app
+        run: |
+          python - << 'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("social_media/settings.py")
+          text = path.read_text()
+          rates = {
+              "anon": "1000/minute",
+              "user": "1000/minute",
+              "auth_login": "1000/minute",
+              "auth_register": "1000/minute",
+          }
+          for key, rate in rates.items():
+              updated, count = re.subn(
+                  rf'("{key}":\s*)(?:"[^"]+"|os\.environ\.get\([^)]+\))',
+                  rf'\g<1>"{rate}"',
+                  text,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit(f"could not patch {key}")
+              text = updated
+          path.write_text(text)
+          PY
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          start: bash -lc 'cd app && python manage.py migrate --noinput && python manage.py runserver 127.0.0.1:8000'
+          wait-on: "http://127.0.0.1:8000/health/"
+          wait-on-timeout: 120
+          command: npm run cy:run:ci
+        env:
+          SECRET_KEY: ci-local-key
+          DEBUG: "1"
+          DJANGO_ALLOWED_HOSTS: localhost 127.0.0.1

@@ -28,6 +28,8 @@ user would, through the browser.
 | `cypress/e2e/00-smoke.cy.js` | 4 | The home page for a logged-out visitor, the redirect from `/feed/`, the logged-in compose box, and the `/health/` check. If this fails, nothing else is worth running. |
 | `cypress/e2e/01-auth.cy.js` | 22 | Registration, login, logout, wrong-password and unknown-user errors, a taken username, mismatched passwords, the 8/50/254 character limits, empty required fields, protected-route redirects, and session persistence after refresh. Browser limits and server messages are separate tests. |
 | `cypress/e2e/02-feed.cy.js` | 2 | A new profile shows the empty state. A post created through the API shows on the feed and on that profile. |
+| `cypress/e2e/03-posts.cy.js` | 6 | Publishing from the compose box, an empty post, edit, delete, a stranger blocked from the editor, and newer-above-older order. |
+| `cypress/e2e/04-social.cy.js` | 6 | Follow and unfollow, the followers list, no follow button on your own profile, search hit and miss, and profile name, bio, and the 50-character bio limit. |
 
 Negative cases are first-class citizens here: a wrong password and an
 unknown user produce the same generic error message, which is a deliberate
@@ -54,7 +56,7 @@ cd C:\Users\vinic\Desktop\ant_social_Cypress_e2e
 npm install
 npm run cy:open          # interactive runner, 1600 ms after visit, click and type
 npm run cy:run           # headless, records video, same 1600 ms pause
-npm run cy:run:demo      # same pause, set explicitly
+npm run cy:run:ci        # no pause, and a passing spec does not keep its video
 ```
 
 The base URL is configured in `cypress.config.js` (`http://127.0.0.1:8000`),
@@ -67,7 +69,8 @@ so specs use relative paths such as `cy.visit("/login/")`.
   every commit. These E2E tests treat the app as a black box, like a user,
   so they live apart — the same split the PAC test plan asks for.
 - **Page Objects.** Selectors live in `cypress/support/pages/`
-  (`LoginPage`, `RegisterPage`, `NavBar`, `FeedPage`, `ProfilePage`) behind
+  (`LoginPage`, `RegisterPage`, `NavBar`, `FeedPage`, `ProfilePage`,
+  `PostPage`, `SearchPage`, `EditProfilePage`) behind
   domain verbs such as `fill()` and `submit()`. Specs read as intent; an HTML
   change is fixed in one place. Selectors prefer visible text and stable
   attributes over CSS classes, which break on any redesign.
@@ -85,8 +88,11 @@ so specs use relative paths such as `cy.visit("/login/")`.
   and never collides with previous runs.
 - **Presentation delay.** `COMMAND_DELAY` is 1600. Every spec, including
   `02-feed.cy.js`, pauses that long after `visit`, `click` and `type`.
-  Expose `COMMAND_DELAY=0` for a fast run. (Cypress 16 note: `contains` and
-  `get` are queries and cannot be overwritten this way; only actions can.)
+  `npm run cy:run:ci` exposes `COMMAND_DELAY=0` and drops the video of a
+  passing spec. GitHub Actions runs that command against a checkout of the
+  app with the auth throttle raised for the job only. (Cypress 16 note:
+  `contains` and `get` are queries and cannot be overwritten this way; only
+  actions can.)
 - **Registration throttle.** `POST /antisocial/v1/register/` allows 5
   requests a minute. `cy.createUser()` waits for `Retry-After` and tries
   once more. The app reads `THROTTLE_AUTH_REGISTER` and `THROTTLE_AUTH_LOGIN`
@@ -97,11 +103,11 @@ so specs use relative paths such as `cy.visit("/login/")`.
 
 These specs implement the automated E2E portion of the ant.social PAC test
 plan (99-case manual checklist, API suite in Postman, layout/E2E and mobile
-checklists). Posting is covered for the empty profile and for a post
-showing on the feed and the profile. Following and feed ordering are the
-manual cases still waiting to be automated. The global feed empty state is
-not covered: that page lists every active post, so it depends on a database
-with none.
+checklists). Posting, follow, search, and profile editing are covered.
+Like, comment, image upload, and the library are still manual. The global
+feed empty state is not covered: that page lists every active post, so it
+depends on a database with none. Login ignores `?next=` and always opens
+the feed, so that redirect is not a test until the view honors it.
 
 ## Author
 

@@ -11,6 +11,9 @@
     "cy:run:smoke": "cypress run --spec cypress/e2e/00-smoke.cy.js",
     "cy:run:auth": "cypress run --spec cypress/e2e/01-auth.cy.js",
     "cy:run:feed": "cypress run --spec cypress/e2e/02-feed.cy.js",
+    "cy:run:posts": "cypress run --spec cypress/e2e/03-posts.cy.js",
+    "cy:run:social": "cypress run --spec cypress/e2e/04-social.cy.js",
+    "cy:run:ci": "cypress run --expose COMMAND_DELAY=0,KEEP_PASSING_VIDEOS=false",
     "cy:run:headed": "cypress run --headed"
   },
   "license": "MIT",
