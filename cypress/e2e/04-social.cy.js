@@ -95,6 +95,7 @@ describe("Social — profile", () => {
 
     cy.createUser(user);
     cy.login(user);
+    editProfilePage.visit(user.username);
     cy.submitForm({
       url: `/profile/${user.username}/edit/`,
       fields: {

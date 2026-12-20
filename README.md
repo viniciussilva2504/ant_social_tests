@@ -86,8 +86,9 @@ so specs use relative paths such as `cy.visit("/login/")`.
 - **Unique data per run.** `cypress/support/data.js` generates a fresh
   username/email for every test, so the suite is independent, order-proof,
   and never collides with previous runs.
-- **Presentation delay.** `COMMAND_DELAY` is 1600. Every spec, including
-  `02-feed.cy.js`, pauses that long after `visit`, `click` and `type`.
+- **Presentation delay.** `COMMAND_DELAY` is 1600. Every spec pauses that
+  long after `visit`, `click`, `type` and `reload` have finished. Specs with
+  little typing, such as `04-social.cy.js`, stay on the result for that long.
   `npm run cy:run:ci` exposes `COMMAND_DELAY=0` and drops the video of a
   passing spec. GitHub Actions runs that command against a checkout of the
   app with the auth throttle raised for the job only. (Cypress 16 note:
