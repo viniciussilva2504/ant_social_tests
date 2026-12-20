@@ -26,7 +26,7 @@ user would, through the browser.
 | Spec | Tests | What it proves |
 | --- | --- | --- |
 | `cypress/e2e/00-smoke.cy.js` | 4 | The home page for a logged-out visitor, the redirect from `/feed/`, the logged-in compose box, and the `/health/` check. If this fails, nothing else is worth running. |
-| `cypress/e2e/01-auth.cy.js` | 22 | Registration, login, logout, wrong-password and unknown-user errors, a taken username, mismatched passwords, the 8/50/254 character limits, empty required fields, protected-route redirects, and session persistence after refresh. Browser limits and server messages are separate tests. |
+| `cypress/e2e/01-auth.cy.js` | 24 | Registration, login, logout, wrong-password and unknown-user errors, a taken username, one account per email, mismatched passwords, the 8/50/254 character limits, empty required fields, protected-route redirects, and session persistence after refresh. Browser limits and server messages are separate tests. |
 | `cypress/e2e/02-feed.cy.js` | 2 | A new profile shows the empty state. A post created through the API shows on the feed and on that profile. |
 | `cypress/e2e/03-posts.cy.js` | 6 | Publishing from the compose box, an empty post, edit, delete, a stranger blocked from the editor, and newer-above-older order. |
 | `cypress/e2e/04-social.cy.js` | 6 | Follow and unfollow, the followers list, no follow button on your own profile, search hit and miss, and profile name, bio, and the 50-character bio limit. |

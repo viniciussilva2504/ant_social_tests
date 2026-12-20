@@ -7,8 +7,7 @@
 // limits. Every failure message below is the exact string accounts/views.py
 // puts in the messages framework.
 //
-// The view does not reject a duplicate email or an invalid email format.
-// Email is optional and is stored as submitted, so those are not rules here.
+// Email is required, must be a real address, and can belong to only one account.
 
 import users from "../fixtures/users.json";
 import { buildUser, textOfLength } from "../support/data";
@@ -71,16 +70,52 @@ describe("Auth — signup", () => {
     cy.get(navBar.selectors.profileLink(user.username)).should("contain", `@${user.username}`);
   });
 
-  it("registers a user without email (email is optional)", () => {
+  it("blocks registration without an email in the browser", () => {
     const user = buildUser("noemail");
 
     registerPage.visit();
+    cy.get(registerPage.selectors.email).should("have.attr", "required");
     registerPage.fill({ username: user.username, password: user.password });
-    cy.get(registerPage.selectors.email).should("have.value", "");
     registerPage.submit();
 
-    cy.location("pathname").should("eq", "/feed/");
-    cy.get(navBar.selectors.profileLink(user.username)).should("contain", `@${user.username}`);
+    cy.location("pathname").should("eq", "/register/");
+    cy.get(registerPage.selectors.flash).should("not.exist");
+    cy.get(registerPage.selectors.email).then(($el) => {
+      expect($el[0].validity.valueMissing).to.eq(true);
+    });
+  });
+
+  it("rejects registration without an email on the server", () => {
+    const user = buildUser("noemail");
+
+    cy.submitForm({
+      url: "/register/",
+      fields: {
+        username: user.username,
+        email: "",
+        password: user.password,
+        password_confirm: user.password,
+      },
+    }).then((response) => {
+      expectServerFlashes(response, ["Email is required."]);
+    });
+  });
+
+  it("rejects an email that already belongs to an account", () => {
+    const existing = buildUser("mail");
+    const second = buildUser("other");
+
+    cy.createUser(existing);
+    registerPage.visit();
+    registerPage
+      .fill({
+        username: second.username,
+        email: existing.email,
+        password: second.password,
+      })
+      .submit();
+
+    expectFlash("An account with this email already exists.");
   });
 
   it("advertises a minimum password length of 8 characters", () => {
