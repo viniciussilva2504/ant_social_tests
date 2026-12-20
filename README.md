@@ -25,8 +25,9 @@ user would, through the browser.
 
 | Spec | Tests | What it proves |
 | --- | --- | --- |
-| `cypress/e2e/00-smoke.cy.js` | 2 | The app loads and exposes the login/register entry points. If this fails, nothing else is worth running. |
-| `cypress/e2e/01-auth.cy.js` | 14 | Registration, login, logout, wrong-password and unknown-user errors, duplicate username/email, invalid email, mismatched passwords, protected-route redirect, session persistence after refresh, and login/register navigation. |
+| `cypress/e2e/00-smoke.cy.js` | 4 | The home page for a logged-out visitor, the redirect from `/feed/`, the logged-in compose box, and the `/health/` check. If this fails, nothing else is worth running. |
+| `cypress/e2e/01-auth.cy.js` | 22 | Registration, login, logout, wrong-password and unknown-user errors, a taken username, mismatched passwords, the 8/50/254 character limits, empty required fields, protected-route redirects, and session persistence after refresh. Browser limits and server messages are separate tests. |
+| `cypress/e2e/02-feed.cy.js` | 2 | A new profile shows the empty state. A post created through the API shows on the feed and on that profile. |
 
 Negative cases are first-class citizens here: a wrong password and an
 unknown user produce the same generic error message, which is a deliberate
@@ -40,14 +41,20 @@ Prerequisites: Node.js and the ant.social app running locally.
 # Terminal 1 — the app
 cd C:\Users\vinic\Desktop\social_media_API
 .\.venv312\Scripts\Activate.ps1
-$env:SECRET_KEY = "dev-local-key"; $env:DEBUG = "1"
+$env:SECRET_KEY = "dev-local-key"
+$env:DEBUG = "1"
+$env:DJANGO_ALLOWED_HOSTS = "localhost 127.0.0.1"
+# Needs the app branch test/e2e-throttle-rates. Unset, the defaults stay 5 and 10 per minute.
+$env:THROTTLE_AUTH_REGISTER = "100/minute"
+$env:THROTTLE_AUTH_LOGIN = "100/minute"
 python manage.py runserver 127.0.0.1:8000
 
 # Terminal 2 — the tests
 cd C:\Users\vinic\Desktop\ant_social_Cypress_e2e
 npm install
-.\node_modules\.bin\cypress open   # interactive runner
-.\node_modules\.bin\cypress run    # headless, records video
+npm run cy:open          # interactive runner
+npm run cy:run           # headless, records video
+npm run cy:run:demo      # same run, with a 1600 ms pause after visit, click and type
 ```
 
 The base URL is configured in `cypress.config.js` (`http://127.0.0.1:8000`),
@@ -60,33 +67,41 @@ so specs use relative paths such as `cy.visit("/login/")`.
   every commit. These E2E tests treat the app as a black box, like a user,
   so they live apart — the same split the PAC test plan asks for.
 - **Page Objects.** Selectors live in `cypress/support/pages/`
-  (`LoginPage`, `RegisterPage`, `NavBar`, `FeedPage`) behind domain verbs
-  such as `fillUsername()` and `submit()`. Specs read as intent; an HTML
+  (`LoginPage`, `RegisterPage`, `NavBar`, `FeedPage`, `ProfilePage`) behind
+  domain verbs such as `fill()` and `submit()`. Specs read as intent; an HTML
   change is fixed in one place. Selectors prefer visible text and stable
   attributes over CSS classes, which break on any redesign.
 - **State via API, behaviour via UI.** Only the registration tests register
   through the interface. Every other test creates its user through
-  `cy.createUser()`, a custom command that posts to the REST API — faster
-  and more stable than driving the form fourteen times.
+  `cy.createUser()`, which uses the same `buildUser()` data as the specs.
+  `cy.login()` posts the HTML login form and fails immediately unless that
+  POST redirects to `/feed/`.
+- **Browser limit, then server message.** `required`, `minlength` and
+  `maxlength` are asserted on the form. The view's flash text for a value
+  the browser would block is asserted with `cy.submitForm()`, a CSRF form
+  POST that does not go through the page.
 - **Unique data per run.** `cypress/support/data.js` generates a fresh
   username/email for every test, so the suite is independent, order-proof,
   and never collides with previous runs.
-- **Presentation delay.** `cypress/support/e2e.js` slows `visit`, `click`
-  and `type` by 1600 ms so a human can narrate over a live run. Set
-  `COMMAND_DELAY` to `0` for fast CI runs. (Cypress 16 note: `contains` and
-  `get` are queries and cannot be overwritten this way; only actions can.)
-- **Known false alarm.** The API rate-limits registration, so a fast suite
-  can occasionally receive `429 Request was throttled` while creating a
-  user. That is the throttle working as designed, not a test or app bug;
-  re-running after a minute passes. Disabling the throttle in a test
-  environment is the planned fix.
+- **Presentation delay.** Off by default. `npm run cy:run:demo` sets
+  `COMMAND_DELAY=1600`, which slows `visit`, `click` and `type` so a human
+  can narrate over a live run. (Cypress 16 note: `contains` and `get` are
+  queries and cannot be overwritten this way; only actions can.)
+- **Registration throttle.** `POST /antisocial/v1/register/` allows 5
+  requests a minute. `cy.createUser()` waits for `Retry-After` and tries
+  once more. The app reads `THROTTLE_AUTH_REGISTER` and `THROTTLE_AUTH_LOGIN`
+  when those variables are set, which is how a local run avoids the wait.
+  The production defaults stay in place when the variables are absent.
 
 ## Relation to the test plan
 
 These specs implement the automated E2E portion of the ant.social PAC test
 plan (99-case manual checklist, API suite in Postman, layout/E2E and mobile
-checklists). Manual cases that repeat every release are the candidates to
-automate next: posting, following, and feed ordering.
+checklists). Posting is covered for the empty profile and for a post
+showing on the feed and the profile. Following and feed ordering are the
+manual cases still waiting to be automated. The global feed empty state is
+not covered: that page lists every active post, so it depends on a database
+with none.
 
 ## Author
 

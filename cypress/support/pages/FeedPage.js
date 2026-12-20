@@ -6,9 +6,9 @@ export class FeedPage {
     this.selectors = {
       composeBox: "textarea[name=content]",
       submit: "form button[type=submit]",
-      post: ".post",
+      post: ".post-card",
       postContent: ".post-content",
-      empty: ".empty",
+      empty: ".empty-state",
     };
   }
 
