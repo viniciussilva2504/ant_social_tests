@@ -59,14 +59,40 @@ jobs:
           path.write_text(text)
           PY
 
-      - name: Run Cypress
-        uses: cypress-io/github-action@v6
+      - uses: actions/setup-node@v4
         with:
-          start: bash -lc 'cd app && python manage.py migrate --noinput && python manage.py runserver 127.0.0.1:8000'
-          wait-on: "http://127.0.0.1:8000/health/"
-          wait-on-timeout: 120
-          command: npm run cy:run:ci
+          node-version: 20
+          cache: npm
+
+      - name: Install Cypress
+        run: |
+          npm ci
+          npx cypress install
+
+      - name: Run Cypress
         env:
           SECRET_KEY: ci-local-key
           DEBUG: "1"
           DJANGO_ALLOWED_HOSTS: localhost 127.0.0.1
+        run: |
+          set -euo pipefail
+          cd app
+          python manage.py migrate --noinput
+          python manage.py runserver 127.0.0.1:8000 > /tmp/django.log 2>&1 &
+          server_pid=$!
+          cd "$GITHUB_WORKSPACE"
+          trap 'kill "$server_pid" || true' EXIT
+          ready=0
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8000/health/; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "app did not start"
+            cat /tmp/django.log
+            exit 1
+          fi
+          npm run cy:run:ci
