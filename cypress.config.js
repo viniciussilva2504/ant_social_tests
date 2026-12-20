@@ -21,6 +21,6 @@ module.exports = defineConfig({
   },
   expose: {
     apiUrl: "http://127.0.0.1:8000/antisocial/v1",
-    COMMAND_DELAY: 0,
+    COMMAND_DELAY: 1600,
   },
 });

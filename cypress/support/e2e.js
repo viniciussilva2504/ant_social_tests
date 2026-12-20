@@ -1,9 +1,9 @@
 // Loaded automatically before every spec file.
 import "./commands";
 
-// Demo runs pass COMMAND_DELAY=1600 (npm run cy:run:demo).
-// The default is 0 so a normal run stays fast.
-const COMMAND_DELAY = Number(Cypress.expose("COMMAND_DELAY")) || 0;
+// Same 1600 ms pause after visit, click and type in every spec, including
+// 02-feed. Expose COMMAND_DELAY=0 for a fast run.
+const COMMAND_DELAY = Number(Cypress.expose("COMMAND_DELAY"));
 
 if (COMMAND_DELAY > 0) {
   for (const command of ["visit", "click", "type"]) {

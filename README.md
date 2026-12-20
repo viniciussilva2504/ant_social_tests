@@ -52,9 +52,9 @@ python manage.py runserver 127.0.0.1:8000
 # Terminal 2 — the tests
 cd C:\Users\vinic\Desktop\ant_social_Cypress_e2e
 npm install
-npm run cy:open          # interactive runner
-npm run cy:run           # headless, records video
-npm run cy:run:demo      # same run, with a 1600 ms pause after visit, click and type
+npm run cy:open          # interactive runner, 1600 ms after visit, click and type
+npm run cy:run           # headless, records video, same 1600 ms pause
+npm run cy:run:demo      # same pause, set explicitly
 ```
 
 The base URL is configured in `cypress.config.js` (`http://127.0.0.1:8000`),
@@ -83,10 +83,10 @@ so specs use relative paths such as `cy.visit("/login/")`.
 - **Unique data per run.** `cypress/support/data.js` generates a fresh
   username/email for every test, so the suite is independent, order-proof,
   and never collides with previous runs.
-- **Presentation delay.** Off by default. `npm run cy:run:demo` sets
-  `COMMAND_DELAY=1600`, which slows `visit`, `click` and `type` so a human
-  can narrate over a live run. (Cypress 16 note: `contains` and `get` are
-  queries and cannot be overwritten this way; only actions can.)
+- **Presentation delay.** `COMMAND_DELAY` is 1600. Every spec, including
+  `02-feed.cy.js`, pauses that long after `visit`, `click` and `type`.
+  Expose `COMMAND_DELAY=0` for a fast run. (Cypress 16 note: `contains` and
+  `get` are queries and cannot be overwritten this way; only actions can.)
 - **Registration throttle.** `POST /antisocial/v1/register/` allows 5
   requests a minute. `cy.createUser()` waits for `Retry-After` and tries
   once more. The app reads `THROTTLE_AUTH_REGISTER` and `THROTTLE_AUTH_LOGIN`
