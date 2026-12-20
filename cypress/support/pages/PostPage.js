@@ -9,6 +9,11 @@ export class PostPage {
       textarea: "textarea[name=content]",
       save: "button.btn-primary",
       flash: ".messages li",
+      commentBox: "form textarea[name=content]",
+      commentSubmit: "button.btn-small:not(.btn-danger)",
+      comment: ".comment-content",
+      like: "[data-like-post]",
+      likeCount: "[data-like-post] .like-count",
     };
   }
 
@@ -31,6 +36,22 @@ export class PostPage {
   delete() {
     cy.on("window:confirm", () => true);
     cy.get(this.selectors.delete).click();
+    return this;
+  }
+
+  writeComment(content) {
+    cy.get(this.selectors.commentBox).clear().type(content);
+    cy.get(this.selectors.commentSubmit).click();
+    return this;
+  }
+
+  submitEmptyComment() {
+    cy.get(this.selectors.commentSubmit).click();
+    return this;
+  }
+
+  like() {
+    cy.get(this.selectors.like).click();
     return this;
   }
 }

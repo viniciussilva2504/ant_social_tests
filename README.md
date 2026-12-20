@@ -30,6 +30,7 @@ user would, through the browser.
 | `cypress/e2e/02-feed.cy.js` | 2 | A new profile shows the empty state. A post created through the API shows on the feed and on that profile. |
 | `cypress/e2e/03-posts.cy.js` | 6 | Publishing from the compose box, an empty post, edit, delete, a stranger blocked from the editor, and newer-above-older order. |
 | `cypress/e2e/04-social.cy.js` | 6 | Follow and unfollow, the followers list, no follow button on your own profile, search hit and miss, and profile name, bio, and the 50-character bio limit. |
+| `cypress/e2e/05-interactions.cy.js` | 6 | A comment on a post, an empty comment, the 50-character comment limit, like and unlike, and a stranger blocked from deleting. |
 
 Negative cases are first-class citizens here: a wrong password and an
 unknown user produce the same generic error message, which is a deliberate
@@ -104,8 +105,8 @@ so specs use relative paths such as `cy.visit("/login/")`.
 
 These specs implement the automated E2E portion of the ant.social PAC test
 plan (99-case manual checklist, API suite in Postman, layout/E2E and mobile
-checklists). Posting, follow, search, and profile editing are covered.
-Like, comment, image upload, and the library are still manual. The global
+checklists). Posting, follow, search, profile editing, comments, and likes
+are covered. Image upload and the library are still manual. The global
 feed empty state is not covered: that page lists every active post, so it
 depends on a database with none. Login ignores `?next=` and always opens
 the feed, so that redirect is not a test until the view honors it.

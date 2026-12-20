@@ -13,6 +13,7 @@
     "cy:run:feed": "cypress run --spec cypress/e2e/02-feed.cy.js",
     "cy:run:posts": "cypress run --spec cypress/e2e/03-posts.cy.js",
     "cy:run:social": "cypress run --spec cypress/e2e/04-social.cy.js",
+    "cy:run:interactions": "cypress run --spec cypress/e2e/05-interactions.cy.js",
     "cy:run:ci": "cypress run --expose COMMAND_DELAY=0,KEEP_PASSING_VIDEOS=false",
     "cy:run:headed": "cypress run --headed"
   },
