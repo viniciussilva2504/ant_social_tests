@@ -8,6 +8,10 @@
 // puts in the messages framework.
 //
 // Email is required, must be a real address, and can belong to only one account.
+// Spaces and a different case are still that address. The browser blocks a
+// non-address and a blank value before submit, so those server messages are
+// reached with cy.submitForm. A rejected signup sends no confirmation; that
+// half is asserted in the Django tests, which can see the outbox.
 
 import users from "../fixtures/users.json";
 import { buildUser, textOfLength } from "../support/data";
@@ -116,6 +120,56 @@ describe("Auth — signup", () => {
       .submit();
 
     expectFlash("An account with this email already exists.");
+  });
+
+  it("treats spaces and a different case as the same email", () => {
+    const existing = buildUser("padmail");
+    const second = buildUser("padother");
+
+    cy.createUser(existing);
+    cy.submitForm({
+      url: "/register/",
+      fields: {
+        username: second.username,
+        email: `  ${existing.email.toUpperCase()}  `,
+        password: second.password,
+        password_confirm: second.password,
+      },
+    }).then((response) => {
+      expectServerFlashes(response, ["An account with this email already exists."]);
+    });
+  });
+
+  it("rejects text that is not an email address on the server", () => {
+    const user = buildUser("notmail");
+
+    cy.submitForm({
+      url: "/register/",
+      fields: {
+        username: user.username,
+        email: "vinicius",
+        password: user.password,
+        password_confirm: user.password,
+      },
+    }).then((response) => {
+      expectServerFlashes(response, ["Enter a valid email address."]);
+    });
+  });
+
+  it("treats an email made only of spaces as missing on the server", () => {
+    const user = buildUser("blankmail");
+
+    cy.submitForm({
+      url: "/register/",
+      fields: {
+        username: user.username,
+        email: "   ",
+        password: user.password,
+        password_confirm: user.password,
+      },
+    }).then((response) => {
+      expectServerFlashes(response, ["Email is required."]);
+    });
   });
 
   it("advertises a minimum password length of 8 characters", () => {
