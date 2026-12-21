@@ -5,9 +5,16 @@
   "description": "Cypress E2E tests for ant.social. The Django app runs separately at http://127.0.0.1:8000.",
   "scripts": {
     "cy:open": "cypress open",
+    "cy:open:demo": "cypress open --expose COMMAND_DELAY=1600",
     "cy:run": "cypress run",
+    "cy:run:demo": "cypress run --expose COMMAND_DELAY=1600",
     "cy:run:smoke": "cypress run --spec cypress/e2e/00-smoke.cy.js",
     "cy:run:auth": "cypress run --spec cypress/e2e/01-auth.cy.js",
+    "cy:run:feed": "cypress run --spec cypress/e2e/02-feed.cy.js",
+    "cy:run:posts": "cypress run --spec cypress/e2e/03-posts.cy.js",
+    "cy:run:social": "cypress run --spec cypress/e2e/04-social.cy.js",
+    "cy:run:interactions": "cypress run --spec cypress/e2e/05-interactions.cy.js",
+    "cy:run:ci": "cypress run --expose COMMAND_DELAY=0,KEEP_PASSING_VIDEOS=false",
     "cy:run:headed": "cypress run --headed"
   },
   "license": "MIT",
